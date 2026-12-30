@@ -101,7 +101,7 @@ public :
 	 * @return error_t `ERROR_NONE` if an SDHC/SDXC card is initialized; otherwise an error code.
 	 * @author Yoon-Ki Hong
 	 * @date 2026-12-20
-	 * @warning Only SDHC/SDXC (CSD v2.0) cards are currently supported; SDSC cards return `SDSC_NOT_SUPPORTED`.
+	 * @warning Only SDHC/SDXC (CSD v2.0) cards are currently supported; SDSC cards return `SD_UNSUPPORTED_SDSC`.
 	 * @note Sends 74+ dummy clocks, CMD0, CMD8, ACMD41, CMD58, and CMD9 at 200 kHz before enabling 10 MHz normal speed.
 	 * @pre `initialize()` must have been called and the SPI peripheral must be initialized and enabled.
 	 * @post On success, `mConnectingFlag` is set to true and `mBlockCount` holds the total 512-byte sector count.
@@ -170,7 +170,7 @@ public :
 	 * @brief Reads a single 512-byte block from the specified logical block address via CMD17.
 	 * @param[in] block Logical block (sector) index to read (block addressing for SDHC/SDXC).
 	 * @param[out] des Pointer to the destination buffer (at least 512 bytes).
-	 * @return error_t `ERROR_NONE` on success, otherwise an error code (`CMD_TIMEOUT`, `DATA_TIMEOUT`, or R1 error).
+	 * @return error_t `ERROR_NONE` on success, otherwise an error code (`SD_CMD_TIMEOUT`, `SD_DATA_TIMEOUT`, or R1 error).
 	 * @author Yoon-Ki Hong
 	 * @date 2026-12-20
 	 * @warning `des` must point to a writable buffer of at least 512 bytes.
@@ -312,7 +312,7 @@ protected:
 	 * @param[in] cmd Standard SD command index (`cmd_t`).
 	 * @param[in] arg 32-bit big-endian command argument.
 	 * @param[in] resp Expected response type (`RESP_R1`, `RESP_R5`, or `RESP_R7`).
-	 * @return error_t `ERROR_NONE` on success, `CMD_TIMEOUT` on timeout, or decoded R1 error code.
+	 * @return error_t `ERROR_NONE` on success, `SD_CMD_TIMEOUT` on timeout, or decoded R1 error code.
 	 * @author Yoon-Ki Hong
 	 * @date 2026-12-20
 	 * @warning Acquires and releases the SPI bus lock internally via `select()`/`deselect()`.
@@ -374,7 +374,7 @@ protected:
 	 * @param[in] arg 32-bit command argument (block address for CMD17, 0 for CMD9).
 	 * @param[out] des Pointer to the destination buffer for received payload bytes.
 	 * @param[in] size Number of payload bytes to receive (16 for CSD, 512 for a data sector).
-	 * @return error_t `ERROR_NONE` on success, `CMD_TIMEOUT` or `DATA_TIMEOUT` on timeout, or R1 error code.
+	 * @return error_t `ERROR_NONE` on success, `SD_CMD_TIMEOUT` or `SD_DATA_TIMEOUT` on timeout, or R1 error code.
 	 * @author Yoon-Ki Hong
 	 * @date 2026-12-20
 	 * @warning Keeps CS LOW between R1 and the `0xFE` data start token, then consumes 2 CRC16 bytes.

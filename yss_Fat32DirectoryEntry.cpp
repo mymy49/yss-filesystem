@@ -84,7 +84,7 @@ error_t Fat32DirectoryEntry::moveToNext(void)
 			{
 				num = lfn->order & 0x3F;
 				if(num >= MAX_LFN)
-					return error_t::INDEX_OVER;
+					return error_t::INDEX_OUT_OF_BOUNDS;
 
 				// Copy this long file name entry into the assembled buffer.
 				memcpy(&mLfn[num-1], lfn, sizeof(LongFileName));
@@ -92,7 +92,7 @@ error_t Fat32DirectoryEntry::moveToNext(void)
 		}
 		else if(entry->name[0] == 0x00)
 		{
-			return error_t::INDEX_OVER;
+			return error_t::INDEX_OUT_OF_BOUNDS;
 		}
 		else
 		{
@@ -273,7 +273,7 @@ uint16_t Fat32DirectoryEntry::translateUtf8ToUtf16(const char *utf8)
 error_t Fat32DirectoryEntry::getTargetName(void *des, uint32_t size)
 {
 	if(des == nullptr || size == 0)
-		return error_t::BUFFER_SIZE;
+		return error_t::INVALID_BUFFER_SIZE;
 
 	char *cdes = (char*)des;
 	const char *csrc;
@@ -365,7 +365,7 @@ extractShortName:
 		if(!appendUtf8(utf8))
 		{
 			*cdes = 0;
-			return error_t::BUFFER_SIZE;
+			return error_t::INVALID_BUFFER_SIZE;
 		}
 
 		csrc += (utf8 <= 0x7F) ? 1 : 2;
@@ -694,9 +694,9 @@ error_t Fat32DirectoryEntry::prepareInsert(uint32_t &cluster, DirectoryEntry &sf
 	if(cluster == 0)
 	{
 #if defined(SD_DEBUG)
-		debug_printf("error_t %d\n", error_t::NO_FREE_DATA);
+		debug_printf("error_t %d\n", error_t::NO_FREE_SPACE);
 #endif
-		return error_t::NO_FREE_DATA;
+		return error_t::NO_FREE_SPACE;
 	}
 	// Short file name generation for the new directory entry.
 #if defined(SD_DEBUG)

@@ -232,7 +232,7 @@ error_t Fat32Cluster::append(bool clear)
 	// Allocate a new cluster in the FAT.
 	uint32_t cluster = allocate();
 	if(cluster == 0)
-		return error_t::NO_FREE_DATA;
+		return error_t::NO_FREE_SPACE;
 	
 	if(mAddress.cluster / 128 != cluster / 128)
 	{
@@ -321,7 +321,7 @@ uint32_t Fat32Cluster::allocate(bool clear)
 		else	// wrapped around to the beginning of the FAT table list
 		{
 			if(fatTable == mLastReadFatTable)
-				return error_t::NO_FREE_DATA;
+				return error_t::NO_FREE_SPACE;
 		}
 		
 		// Save changes to the current FAT sector before loading a new one.

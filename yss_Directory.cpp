@@ -56,7 +56,7 @@ error_t Directory::getFileName(uint32_t index, void* des, uint32_t size)
 	error_t result;
 
 	if(index >= mFileCount)
-		return error_t::INDEX_OVER;
+		return error_t::INDEX_OUT_OF_BOUNDS;
 
 	// Reset directory traversal state when querying file names.
 	mCurrentDirectoryIndex = 0xFFFFFFFF;
@@ -100,7 +100,7 @@ error_t Directory::getDirectoryName(uint32_t index, void* des, uint32_t size)
 	error_t result;
 
 	if(index >= mDirectoryCount)
-		return error_t::INDEX_OVER;
+		return error_t::INDEX_OUT_OF_BOUNDS;
 
 	// Reset file traversal state when querying directory names.
 	mCurrentFileIndex = 0xFFFFFFFF;
@@ -138,7 +138,7 @@ error_t Directory::enterDirectory(uint32_t index)
 	error_t result;
 
 	if(index >= mDirectoryCount)
-		return error_t::INDEX_OVER;
+		return error_t::INDEX_OUT_OF_BOUNDS;
 
 	// Clear file traversal state when changing the current directory.
 	mCurrentFileIndex = 0xFFFFFFFF;
@@ -222,7 +222,7 @@ error_t Directory::enterDirectory(const char *utfName)
 			return result;
 	}
 	
-	return error_t::NOT_EXIST_NAME;
+	return error_t::NAME_NOT_FOUND;
 }
 
 error_t Directory::returnDirectory(void)

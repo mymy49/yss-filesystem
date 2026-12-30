@@ -81,7 +81,7 @@ error_t File::open(const char *fileName, uint8_t mode)
 	mOpenMode = mode;
 
 	if(checkFileName(fileName) == false)
-		return error_t::WRONG_FILE_NAME;
+		return error_t::INVALID_FILE_NAME;
 
 	error_t result;
 	thread::protect();
@@ -100,9 +100,9 @@ error_t File::open(const char *fileName, uint8_t mode)
 		if(bringOneName(name, &src))
 		{
 			result = enterDirectory(name);
-			if(result == error_t::INDEX_OVER)
+			if(result == error_t::INDEX_OUT_OF_BOUNDS)
 			{
-				return error_t::WRONG_DIRECTORY_NAME;
+				return error_t::INVALID_DIRECTORY_NAME;
 			}
 			else if(result != error_t::ERROR_NONE)
 			{
@@ -137,7 +137,7 @@ error_t File::open(const char *fileName, uint8_t mode)
 					if(result == error_t::ERROR_NONE)
 						mOpenFlag = true;
 				}
-				else if(result == error_t::NOT_EXIST_NAME)
+				else if(result == error_t::NAME_NOT_FOUND)
 				{
 					// Create a new file if it does not already exist.
 					result = mFileSystem->makeFile(name);
@@ -163,7 +163,7 @@ error_t File::open(const char *fileName, uint8_t mode)
 		src++;
 	}
 
-	result = error_t::INDEX_OVER;
+	result = error_t::INDEX_OUT_OF_BOUNDS;
 
 error_handler:
 	thread::unprotect();
@@ -250,7 +250,7 @@ error_t File::enterDirectory(const char *name)
 			return result;
 	}
 	
-	return error_t::NOT_EXIST_NAME;
+	return error_t::NAME_NOT_FOUND;
 }
 
 error_t File::findFile(const char *name)
@@ -263,8 +263,8 @@ error_t File::findFile(const char *name)
 	
 	if(mFileSystem->isFile() == false)
 		result = mFileSystem->moveToNextFile();
-	if(result == error_t::INDEX_OVER)
-		return error_t::NOT_EXIST_NAME;
+	if(result == error_t::INDEX_OUT_OF_BOUNDS)
+		return error_t::NAME_NOT_FOUND;
 	else if(result != error_t::ERROR_NONE)
 		return result;
 
@@ -274,13 +274,13 @@ error_t File::findFile(const char *name)
 			return error_t::ERROR_NONE;
 
 		result = mFileSystem->moveToNextFile();
-		if(result == error_t::INDEX_OVER)
-			return error_t::NOT_EXIST_NAME;
+		if(result == error_t::INDEX_OUT_OF_BOUNDS)
+			return error_t::NAME_NOT_FOUND;
 		else if(result != error_t::ERROR_NONE)
 			return result;
 	}
 	
-	return error_t::NOT_EXIST_NAME;
+	return error_t::NAME_NOT_FOUND;
 }
 
 uint32_t File::read(void *des, uint32_t size)
@@ -341,7 +341,7 @@ uint32_t File::read(void *des, uint32_t size)
 			mBufferCount = 512;
 		}
 
-		if(size == 0 || result == error_t::INDEX_OVER)
+		if(size == 0 || result == error_t::INDEX_OUT_OF_BOUNDS)
 			return len;
 
 		if(result == error_t::NO_DATA)
@@ -490,7 +490,7 @@ error_t File::makeFile(const char *fileName)
 		return error_t::BUSY;
 
 	result = findFile(fileName);
-	if(result == error_t::NOT_EXIST_NAME)
+	if(result == error_t::NAME_NOT_FOUND)
 	{
 		result = mFileSystem->makeFile(fileName);
 		if(result != error_t::ERROR_NONE)

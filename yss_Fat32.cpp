@@ -38,7 +38,7 @@ error_t Fat32::initialize(void)
 	if(mStorage->isConnected() == false)
 	{
 		mStorage->unlock();
-		return error_t::SDCARD_NOT_ABLE;
+		return error_t::SD_CARD_UNAVAILABLE;
 	}
 	mStorage->unlock();
 
@@ -58,7 +58,7 @@ error_t Fat32::initialize(void)
 
 		// Verify the standard FAT boot sector signature.
 		if(*(uint16_t*)&mSectorBuffer[0x1FE] != 0xAA55)
-			return error_t::SIGNATURE;
+			return error_t::INVALID_SIGNATURE;
 
 		// Parse key FAT32 filesystem parameters from the boot sector.
 		mSectorPerCluster = mSectorBuffer[0x0D];
@@ -81,7 +81,7 @@ error_t Fat32::initialize(void)
 			*(uint32_t*)&mSectorBuffer[0x0] != 0x41615252 || 
 			*(uint32_t*)&mSectorBuffer[0x1E4] != 0x61417272
 		)
-			return error_t::SIGNATURE;
+			return error_t::INVALID_SIGNATURE;
 
 		mNumOfFreeClusters = *(uint32_t*)&mSectorBuffer[0x1E8];
 		mNextFreeCluster = *(uint32_t*)&mSectorBuffer[0x1EC];
@@ -94,7 +94,7 @@ error_t Fat32::initialize(void)
 		return error_t::ERROR_NONE;
 	}
 	else
-		return error_t::PARTITION_TYPE;
+		return error_t::UNSUPPORTED_PARTITION_TYPE;
 }
 
 uint32_t Fat32::getCount(uint8_t *type, uint8_t typeCount)
@@ -289,10 +289,10 @@ error_t Fat32::makeDirectory(const char *name)
 	while(true)
 	{
 		if(!mDirectoryEntry.comapreTargetName(name))
-			return error_t::SAME_FILE_NAME_EXIST;
+			return error_t::FILE_ALREADY_EXISTS;
 
 		result = mDirectoryEntry.moveToNext();
-		if(result == error_t::INDEX_OVER)
+		if(result == error_t::INDEX_OUT_OF_BOUNDS)
 		{
 			// Reached the end of the directory and can create a new entry.
 			break;
@@ -379,7 +379,7 @@ error_t Fat32::open(const char *name)
 		}
 
 		result = mDirectoryEntry.moveToNext();
-		if(result == error_t::INDEX_OVER)
+		if(result == error_t::INDEX_OUT_OF_BOUNDS)
 			return error_t::NO_FILE;
 		else if(result != error_t::ERROR_NONE)
 			return result;

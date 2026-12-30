@@ -183,7 +183,7 @@ error_t SpiSdCard::connect()
 	// Verify card remains idle and echoes back VHS (0x01) and check pattern (0xAA)
 	if(!mIdleFlag || mResp[3] != 0x01 || mResp[4] != 0xAA)
 	{
-		result = error_t::SDCARD_NOT_ABLE;
+		result = error_t::SD_CARD_UNAVAILABLE;
 		goto error_handler;
 	}
 	
@@ -212,12 +212,12 @@ error_t SpiSdCard::connect()
 
 		// Check OCR bit 31 (Card Power Up Status): 0 means card is still busy
 		if(~mResp[1] & 0x80)
-			result = SDCARD_NOT_ABLE;
+			result = error_t::SD_CARD_UNAVAILABLE;
 
 		// Check OCR bit 30 (CCS): 0 means SDSC (byte addressing), which is not supported
 		if(~mResp[1] & 0x40)
 		{
-			result = SDSC_NOT_SUPPORTED;
+			result = error_t::SD_UNSUPPORTED_SDSC;
 			goto error_handler;
 		}
 
@@ -234,7 +234,7 @@ error_t SpiSdCard::connect()
 	
 	if(~voltage & (1 << mSupplyVoltage))
 	{
-		result = UNSUPPORTED_VOLATEGE;
+		result = error_t::SD_UNSUPPORTED_VOLTAGE;
 		goto error_handler;
 	}
 
@@ -411,17 +411,17 @@ error_t SpiSdCard::transmit(cmd_t cmd, uint32_t arg, resp_t resp)
 			if(mResp[0] & 0x7E)
 			{
 				if(mResp[0] & 0x40)
-					result = error_t::PARAMETER_ERROR;
+					result = error_t::SD_PARAMETER_ERROR;
 				else if(mResp[0] & 0x20)
-					result = error_t::ADDRESS_ERROR;
+					result = error_t::SD_ADDRESS_ERROR;
 				else if(mResp[0] & 0x10)
-					result = error_t::ERASE_SEQUENCE_ERROR;
+					result = error_t::SD_ERASE_SEQUENCE_ERROR;
 				else if(mResp[0] & 0x08)
-					result = error_t::COMM_CRC_ERROR;
+					result = error_t::SD_CMD_CRC_FAILED;
 				else if(mResp[0] & 0x04)
-					result = error_t::ILLEGAL_COMMAND;
+					result = error_t::SD_ILLEGAL_COMMAND;
 				else if(mResp[0] & 0x02)
-					result = error_t::ERASE_RESET;
+					result = error_t::SD_ERASE_RESET;
 			}
 			else
 				result = error_t::ERROR_NONE;
@@ -430,7 +430,7 @@ error_t SpiSdCard::transmit(cmd_t cmd, uint32_t arg, resp_t resp)
 		}
 		else if(timeout.isTimeout())
 		{
-			result = error_t::CMD_TIMEOUT;
+			result = error_t::SD_CMD_TIMEOUT;
 			goto error_handler;
 		}
 	}
@@ -483,17 +483,17 @@ error_t SpiSdCard::receive(cmd_t cmd, uint32_t arg, void* des, uint16_t size)
 			if(mResp[0] & 0x7E)
 			{
 				if(mResp[0] & 0x40)
-					result = error_t::PARAMETER_ERROR;
+					result = error_t::SD_PARAMETER_ERROR;
 				else if(mResp[0] & 0x20)
-					result = error_t::ADDRESS_ERROR;
+					result = error_t::SD_ADDRESS_ERROR;
 				else if(mResp[0] & 0x10)
-					result = error_t::ERASE_SEQUENCE_ERROR;
+					result = error_t::SD_ERASE_SEQUENCE_ERROR;
 				else if(mResp[0] & 0x08)
-					result = error_t::COMM_CRC_ERROR;
+					result = error_t::SD_CMD_CRC_FAILED;
 				else if(mResp[0] & 0x04)
-					result = error_t::ILLEGAL_COMMAND;
+					result = error_t::SD_ILLEGAL_COMMAND;
 				else if(mResp[0] & 0x02)
-					result = error_t::ERASE_RESET;
+					result = error_t::SD_ERASE_RESET;
 				
 				goto error_handler;
 			}
@@ -502,7 +502,7 @@ error_t SpiSdCard::receive(cmd_t cmd, uint32_t arg, void* des, uint16_t size)
 		}
 		else if(timeout.isTimeout())
 		{
-			result = error_t::CMD_TIMEOUT;
+			result = error_t::SD_CMD_TIMEOUT;
 			goto error_handler;
 		}
 	}
@@ -524,7 +524,7 @@ error_t SpiSdCard::receive(cmd_t cmd, uint32_t arg, void* des, uint16_t size)
 		}
 		else if(timeout.isTimeout())
 		{
-			result = error_t::DATA_TIMEOUT;
+			result = error_t::SD_DATA_TIMEOUT;
 			goto error_handler;
 		}
 	}
