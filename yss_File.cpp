@@ -410,7 +410,7 @@ uint32_t File::write(void *src, uint32_t size)
 uint32_t File::getSize(void)
 {
 	if(!mOpenFlag)
-		return error_t::FILE_NOT_OPENED;
+		return 0;
 
 	return mFileSize;
 }

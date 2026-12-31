@@ -321,13 +321,13 @@ uint32_t Fat32Cluster::allocate(bool clear)
 		else	// wrapped around to the beginning of the FAT table list
 		{
 			if(fatTable == mLastReadFatTable)
-				return error_t::NO_FREE_SPACE;
+				return 0;
 		}
 		
 		// Save changes to the current FAT sector before loading a new one.
 		result = save();
 		if(result != error_t::ERROR_NONE)
-			return result;
+			return 0;
 		
 		// Read the next FAT sector
 		mStorage->lock();
@@ -335,7 +335,7 @@ uint32_t Fat32Cluster::allocate(bool clear)
 		mStorage->unlock();
 		
 		if(result != error_t::ERROR_NONE)
-			return result;
+			return 0;
 
 	}
 }

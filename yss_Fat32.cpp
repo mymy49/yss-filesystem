@@ -109,7 +109,7 @@ uint32_t Fat32::getCount(uint8_t *type, uint8_t typeCount)
 
 	result = mDirectoryEntry.moveToStart();
 	if(result != error_t::ERROR_NONE)
-		return result;
+		return 0;
 
 	// Iterate through directory entries and count matches.
 	while(true)
